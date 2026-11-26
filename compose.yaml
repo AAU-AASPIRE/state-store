@@ -1,0 +1,35 @@
+# The state store: the current symbolic state of a line, which the planners and the behaviour tree read
+# (aaspire-internal/docs/execution-plan.md, 4.1). The DMP writes observed state into it (the variables of each
+# asset's Variables/Knowledge, sunk by its AIMC mappings), the behaviour tree asserted state. Every Knowledge's
+# Target names it as http://state-store:7878.
+#
+# Alone:            docker compose up -d
+# In a line's stack: include it (compose `include:`); the services join that project's default network.
+services:
+  state-store:
+    image: ghcr.io/oxigraph/oxigraph:0.5.13
+    container_name: ${STATE_STORE_CONTAINER:-state-store}
+    restart: unless-stopped
+    command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
+    ports:
+      - "127.0.0.1:${STATE_STORE_PORT:-7878}:7878"
+    volumes:
+      - state-store-data:/data
+
+  # Replaces the vocabulary graph with the lab vocabulary (value types, cardinalities, derived properties, place
+  # tolerances; AAU-AASPIRE/ontologies beside this repository) on every start.
+  state-store-vocabulary:
+    image: curlimages/curl:8.7.1
+    container_name: ${STATE_STORE_CONTAINER:-state-store}-vocabulary
+    depends_on:
+      state-store:
+        condition: service_started
+    volumes:
+      - ${ONTOLOGIES_DIR:-../ontologies}/Vocabulary:/vocabulary:ro
+      - ./scripts/load_vocabulary.sh:/load_vocabulary.sh:ro
+    environment:
+      STATE_STORE_URL: http://state-store:7878
+    entrypoint: ["/bin/sh", "/load_vocabulary.sh"]
+
+volumes:
+  state-store-data:
