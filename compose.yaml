@@ -16,8 +16,8 @@ services:
     volumes:
       - state-store-data:/data
 
-  # Replaces the vocabulary graph with the lab vocabulary (value types, cardinalities, derived properties, place
-  # tolerances; AAU-AASPIRE/ontologies beside this repository) on every start.
+  # Replaces the vocabulary graph with the lab vocabulary (value types, cardinalities, derived properties;
+  # AAU-AASPIRE/ontologies beside this repository) on every start.
   state-store-vocabulary:
     image: curlimages/curl:8.7.1
     container_name: ${STATE_STORE_CONTAINER:-state-store}-vocabulary

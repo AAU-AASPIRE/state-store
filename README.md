@@ -8,7 +8,7 @@ Its own repository so that each line's stack, and each publication's, can includ
 `Variables/Knowledge` that an AIMC mapping sinks into (a station's `OccupiedBy` from its process queue, a shuttle's
 `AbsoluteX`/`AbsoluteY`), with the mapping as its source. The behaviour tree writes *asserted* state: the effects of
 the actions it runs on its own unit (`ContentVolume`, `HeldBy`, …). *Derived* state (`Location`) is never stored;
-queries compute it. What each variable is, is declared in the asset's Knowledge and in the lab vocabulary.
+queries compute it, by the rule in the variable's `Derivation`. What each variable is, is declared in the asset's Knowledge and in the lab vocabulary.
 
 | Graph | What |
 | --- | --- |
